@@ -6,7 +6,28 @@ import {
   effect,
   computed,
 } from '@angular/core';
-import { Qrwc, Component, Control, IControlState } from '@q-sys/qrwc';
+import { Qrwc, IControlState } from '@q-sys/qrwc';
+import type { QrwcComponent, QrwcControl } from './qrwc-types';
+
+export interface QrwcConnectionOptions {
+  /** Core IP address or hostname. Uses ws:// unless a ws:// or wss:// scheme is included. */
+  host: string;
+  /** QRC access key. Only needed if the Core has access control enabled. */
+  apiKey?: string;
+  /** Polling interval in milliseconds (default: 350) */
+  pollingInterval?: number;
+}
+
+/** Delay before the first retry. Doubles on each failed rebuild, up to the maximum. */
+const RECONNECT_DELAY = 5_000;
+const MAX_RECONNECT_DELAY = 30_000;
+
+/**
+ * How long to wait for each reply from the Core. At startup QRWC sends one request per
+ * control, all at once, so on a large design the last replies take longer than the default
+ * of 5 seconds. A control that times out is never polled, so the UI stops following it.
+ */
+const REQUEST_TIMEOUT = 30_000;
 
 @Injectable({
   providedIn: 'root',
@@ -14,85 +35,114 @@ import { Qrwc, Component, Control, IControlState } from '@q-sys/qrwc';
 export class QrwcAngularService implements OnDestroy {
   /** QRWC library instance */
   private qrwc?: Qrwc;
-  /** Reconnection delay if QRWC is disconnected or fails */
-  private readonly reconnectDelay = 5000;
-  /** Last-used IP address for reconnect attempts */
-  private lastIpAddress?: string;
-  /** Last-used polling interval for reconnect attempts */
-  private lastPollingInterval?: number;
+  /** Last-used connection options, reused when the instance has to be rebuilt */
+  private lastOptions?: QrwcConnectionOptions;
   /** Promise for an in-flight connect attempt to prevent concurrent connects */
   private connectPromise: Promise<Qrwc> | null = null;
-  /** Number of reconnect attempts (used for exponential backoff) */
-  private reconnectAttempts = 0;
+  /** Incremented by disconnect() so a connect that is still in flight is discarded */
+  private generation = 0;
+  /** Number of failed rebuild attempts (used for exponential backoff) */
+  private rebuildAttempts = 0;
+  private rebuildTimer?: ReturnType<typeof setTimeout>;
   /** Signal indicating if QRWC is initialized and connected */
   public readonly initialized = signal(false);
   /** Signal storing the current QRWC components records */
-  public readonly components = signal<Record<string, Component<string> | undefined>>({});
-
-  constructor() {
-  }
+  public readonly components = signal<Readonly<Record<string, QrwcComponent | undefined>>>({});
 
   /**
    * Connect to QRWC and return the created instance. Guards concurrent connects.
+   *
+   * QRWC owns the WebSocket: it keeps retrying until the Core is reachable and
+   * reconnects by itself if the link drops. Rejects if the Core is reachable but
+   * the design can't be read, for example because the access key is wrong.
    */
-  public async connect(ipAddress: string, pollingInterval = 350): Promise<Qrwc> {
-    if (this.qrwc) return this.qrwc;
+  public connect(options: QrwcConnectionOptions): Promise<Qrwc> {
+    if (this.qrwc) return Promise.resolve(this.qrwc);
     if (this.connectPromise) return this.connectPromise;
 
-    // store the connection parameters so reconnects can reuse them
-    this.lastIpAddress = ipAddress;
-    this.lastPollingInterval = pollingInterval;
+    this.lastOptions = options;
 
-    this.connectPromise = (async () => {
-      console.log('Connecting to QRWC...');
-      try {
-        const socket = new WebSocket(`ws://${ipAddress}/qrc-public-api/v0`);
+    const promise = this.createInstance(options).finally(() => {
+      if (this.connectPromise === promise) this.connectPromise = null;
+    });
+    this.connectPromise = promise;
+    return promise;
+  }
 
-        const qrwc = await Qrwc.createQrwc({
-          socket,
-          pollingInterval
-        });
+  private async createInstance(options: QrwcConnectionOptions): Promise<Qrwc> {
+    const { host, apiKey, pollingInterval = 350 } = options;
+    const generation = this.generation;
 
-        console.log('QRWC instance created successfully:');
-        console.log('QRWC Components:', Object.keys(qrwc.components));
+    console.log('Connecting to QRWC...');
+    const qrwc = await Qrwc.createQrwc({
+      // QRWC defaults to wss://, which browsers reject with the Core's self-signed certificate
+      host: /^wss?:\/\//i.test(host) ? host : `ws://${host}`,
+      apiKey: apiKey || undefined,
+      pollingInterval,
+      timeout: REQUEST_TIMEOUT,
+      reconnect: {
+        maxAttempts: Infinity,
+        delay: RECONNECT_DELAY,
+        maxDelay: MAX_RECONNECT_DELAY,
+        backoffFactor: 2,
+      },
+      logger: {
+        error: (...args: unknown[]) => console.error('QRWC:', ...args),
+        warn: (...args: unknown[]) => console.warn('QRWC:', ...args),
+      },
+    });
 
+    // Since 1.0, createQrwc resolves to undefined on failure instead of rejecting
+    if (!qrwc) {
+      throw new Error('QRWC failed to connect. Check the Core address and access key.');
+    }
+    if (generation !== this.generation) {
+      qrwc.close();
+      throw new Error('QRWC connection attempt was cancelled.');
+    }
 
-        qrwc.on('disconnected', (reason: string) => {
-          console.log('QRWC disconnected, attempting to reconnect...', reason);
-          this.initialized.set(false);
-          this.qrwc = undefined;
-          // schedule a reconnect with backoff using stored connection params
-          setTimeout(() => void this.tryReconnect(), this.nextReconnectDelay());
-        });
+    console.log('QRWC Components:', Object.keys(qrwc.components));
+    const designCode = qrwc.engineStatus.DesignCode;
 
-        this.components.set(qrwc.components);
+    qrwc.on('disconnected', (reason) => {
+      console.warn('QRWC disconnected, reconnecting...', reason);
+      this.initialized.set(false);
+    });
 
-        qrwc.on('update', (component, control, state) => {
-       /*  console.log(
-            `[Global] ${component.name}.${control.name} updated:`,
-            state
-          );*/
-        });
+    qrwc.on('reconnected', () => {
+      const status = qrwc.engineStatus;
+      // The link can drop again while QRWC is re-registering controls
+      if (status.State === 'Disconnected') return;
 
-        qrwc.on('error', (error: Error) => {
-          console.error('QRWC error:', error);
-        });
-
-        this.qrwc = qrwc;
-        this.initialized.set(true);
-        this.reconnectAttempts = 0;
-
-        return qrwc;
-      } finally {
-        this.connectPromise = null;
+      if (status.DesignCode !== designCode) {
+        this.rebuild();
+        return;
       }
-    })();
+      console.log('QRWC reconnected');
+      this.initialized.set(true);
+    });
 
-    return this.connectPromise;
+    qrwc.on('engineStatus', (status) => {
+      // Ignored while reconnecting: the 'reconnected' handler does this check instead
+      if (this.initialized() && status.DesignCode && status.DesignCode !== designCode) {
+        this.rebuild();
+      }
+    });
+
+    // Errors are already printed by the logger above
+
+    this.qrwc = qrwc;
+    this.components.set(qrwc.components);
+    this.initialized.set(true);
+    this.rebuildAttempts = 0;
+
+    return qrwc;
   }
 
   /** Disconnect and cleanup */
   public disconnect(): void {
+    this.generation++;
+    clearTimeout(this.rebuildTimer);
     this.qrwc?.close();
     this.qrwc = undefined;
     this.initialized.set(false);
@@ -100,24 +150,27 @@ export class QrwcAngularService implements OnDestroy {
     this.connectPromise = null;
   }
 
-  private nextReconnectDelay(): number {
-    const max = 30_000; // cap
-    const delay = Math.min(this.reconnectDelay * Math.pow(2, this.reconnectAttempts), max);
-    this.reconnectAttempts++;
-    return delay;
+  /**
+   * Replace the instance after a different design was loaded on the Core. QRWC only
+   * reads the component list once, so its own reconnect would keep the old design.
+   */
+  private rebuild(): void {
+    console.log('Q-SYS design changed, reloading components...');
+    this.disconnect();
+    void this.tryRebuild();
   }
 
-  private async tryReconnect(): Promise<void> {
-    try {
-      if (!this.lastIpAddress) {
-        console.warn('No previous IP address stored — aborting reconnect.');
-        return;
-      }
+  private async tryRebuild(): Promise<void> {
+    if (!this.lastOptions) return;
+    const generation = this.generation;
 
-      await this.connect(this.lastIpAddress, this.lastPollingInterval ?? 350);
+    try {
+      await this.connect(this.lastOptions);
     } catch (err) {
-      // schedule another attempt
-      setTimeout(() => void this.tryReconnect(), this.nextReconnectDelay());
+      if (generation !== this.generation) return;
+      console.error('Failed to reload QRWC:', err);
+      const delay = Math.min(RECONNECT_DELAY * 2 ** this.rebuildAttempts++, MAX_RECONNECT_DELAY);
+      this.rebuildTimer = setTimeout(() => void this.tryRebuild(), delay);
     }
   }
 
@@ -179,7 +232,7 @@ export class QrwcAngularService implements OnDestroy {
     defaultValue: T,
     useLog: boolean = false
   ) {
-    const controlSignal = signal<Control | null>(null);
+    const controlSignal = signal<QrwcControl | null>(null);
     const stateSignal = signal<IControlState | null>(null);
     let cleanupFn: (() => void) | undefined;
 

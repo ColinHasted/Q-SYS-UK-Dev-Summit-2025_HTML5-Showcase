@@ -1,6 +1,6 @@
 import { computed, inject, input, output, Signal } from '@angular/core';
 import { QrwcAngularService } from '../qrwc-angular-service';
-import { Component } from '@q-sys/qrwc';
+import type { QrwcComponent } from '../qrwc-types';
 
 export class QrwcLimiterComponent {
   private readonly qrwc: QrwcAngularService = inject(QrwcAngularService);
@@ -16,7 +16,7 @@ export class QrwcLimiterComponent {
   private readonly _thresholdLevelBinding;
 
   // Will be initialized in the constructor to ensure componentName is available
-  private readonly limiterComponent: Signal<Component | null>;
+  private readonly limiterComponent: Signal<QrwcComponent | null>;
 
   /** The bypass state of the Limiter Component. */
   get bypass(): Signal<boolean> {

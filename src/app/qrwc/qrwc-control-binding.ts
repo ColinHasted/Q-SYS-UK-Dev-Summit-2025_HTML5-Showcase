@@ -1,6 +1,6 @@
 import { Signal, signal, effect, computed } from '@angular/core';
 import { QrwcAngularService } from './qrwc-angular-service';
-import { Control } from '@q-sys/qrwc';
+import type { QrwcControl } from './qrwc-types';
 import { IControlState } from '@q-sys/qrwc';
 
 /**
@@ -30,7 +30,7 @@ import { IControlState } from '@q-sys/qrwc';
  * gain.connected()  // true/false
  */
 export class QrwcControlBinding {
-  private readonly controlSignal = signal<Control | null>(null);
+  private readonly controlSignal = signal<QrwcControl | null>(null);
   private readonly stateSignal = signal<IControlState | null>(null);
   private cleanupFn?: () => void;
 

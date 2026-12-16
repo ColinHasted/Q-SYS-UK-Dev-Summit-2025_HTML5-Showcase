@@ -67,7 +67,7 @@ This project uses the **@q-sys/qrwc** library, which provides:
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js 22.22.3+, 24.15+ or 26+
 - Q-SYS Designer and Core processor (for testing with Q-SYS hardware)
 - Web browser with WebSocket support
 
@@ -76,6 +76,23 @@ This project uses the **@q-sys/qrwc** library, which provides:
 ```bash
 npm install
 ```
+
+### Core address and access key
+
+Copy the template, then set your Core's address and access key in `environment.ts`:
+
+```bash
+cp src/environments/environment.example.ts src/environments/environment.ts
+```
+
+The app does not build without this file. It is git-ignored, so your settings stay on your machine.
+
+- `qsys.host`: Core IP or hostname. Uses `ws://` unless you include `wss://`, which needs a certificate the browser trusts.
+- `qsys.apiKey`: QRC access key. Leave empty if the Core has no access control.
+
+> **The access key is not secret from users of the app.** It is compiled into the JavaScript bundle, so anyone who can load the built app can read it. Over `ws://` it also crosses the network unencrypted. Host the app on a trusted network only, and don't publish `dist/`.
+
+You can override the address with `?host=192.168.1.50` in the URL. The access key is only sent to the host set in `environment.ts`, so this works for other Cores only if they have no access control.
 
 ### Development Server
 
@@ -91,7 +108,7 @@ Once the server is running, open your browser and navigate to `http://localhost:
 
 1. Load the included design file (`q-sys_design_files/HTML5 Sample Project.qsys`) in Q-SYS Designer
 2. Deploy the design to your Q-SYS Core processor
-3. Configure the QRWC connection settings in the Angular app to point to your Core's IP address
+3. Set your Core's address and access key in `src/environments/environment.ts` (see above)
 4. The UI will automatically connect and begin receiving real-time updates
 
 ## Building

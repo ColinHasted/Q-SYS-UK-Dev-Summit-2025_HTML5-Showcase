@@ -1,6 +1,6 @@
 import { computed, inject, Signal } from '@angular/core';
 import { QrwcAngularService } from '../qrwc-angular-service';
-import { Component } from '@q-sys/qrwc';
+import type { QrwcComponent } from '../qrwc-types';
 
 export class QrwcMeterComponent {
   private readonly qrwc: QrwcAngularService = inject(QrwcAngularService);
@@ -19,7 +19,7 @@ export class QrwcMeterComponent {
   private readonly _rmsMaxBindings: any[] = [];
 
   // Will be initialized in the constructor to ensure componentName is available
-  private readonly meterComponent: Signal<Component | null>;
+  private readonly meterComponent: Signal<QrwcComponent | null>;
 
   /** The hold time in seconds (Float) */
   get holdTime(): Signal<number> {
