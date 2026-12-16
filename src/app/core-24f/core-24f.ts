@@ -1,4 +1,4 @@
-import { Component, HostBinding, input } from '@angular/core';
+import { Component, HostBinding, input, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { QrwcStatusComponent } from '../qrwc/components/qrwc-status-component';
 
@@ -7,6 +7,7 @@ import { QrwcStatusComponent } from '../qrwc/components/qrwc-status-component';
   standalone: true,
   imports: [RackScrewComponent],
   templateUrl: './core-24f.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './core-24f.scss'
 })
 export class Core24fComponent {

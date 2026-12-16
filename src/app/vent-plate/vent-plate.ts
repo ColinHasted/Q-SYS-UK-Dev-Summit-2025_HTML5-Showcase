@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 
 @Component({
@@ -6,6 +6,7 @@ import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
   standalone: true,
   imports: [RackScrewComponent],
   templateUrl: './vent-plate.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./vent-plate.scss']
 })
 export class VentPlateComponent {

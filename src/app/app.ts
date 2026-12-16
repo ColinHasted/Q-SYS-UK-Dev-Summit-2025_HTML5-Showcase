@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { QrwcAngularService } from './qrwc/qrwc-angular-service';
 import { EquipmentRack } from "./equipment-rack/equipment-rack";
 import { VentPlateComponent } from './vent-plate/vent-plate';
@@ -19,6 +19,7 @@ import { DualVuMeterComponent } from "./dual-vu-meter/dual-vu-meter";
   selector: 'app-root',
   imports: [EquipmentRack, VentPlateComponent,  Core24fComponent, GraphicEqComponent, ParametricEqComponent, CameraControllerComponent, AudioAnalyserComponent, AudioPlayerComponent, BlankPanelComponent, DynamicProcessorComponent, CameraControllerComponent, PinkNoiseComponent, StereoVuMeterComponent, MultiVuMeterComponent, DualVuMeterComponent],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss'
 })
 export class App implements OnInit {

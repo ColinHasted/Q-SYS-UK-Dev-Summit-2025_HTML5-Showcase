@@ -1,4 +1,4 @@
-﻿import { Component, Input, HostBinding, computed, effect } from '@angular/core';
+﻿import { Component, Input, HostBinding, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from "../equipment-rack/rack-screw/rack-screw";
 import { VuMeterComponent } from "./vu-meter/vu-meter";
 import { QrwcMeterComponent } from '../qrwc/components/qrwc-meter-component';
@@ -8,6 +8,7 @@ import { QrwcMeterComponent } from '../qrwc/components/qrwc-meter-component';
   templateUrl: './stereo-vu-meter.html',
   styleUrls: ['./stereo-vu-meter.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RackScrewComponent, VuMeterComponent]
 })
 export class StereoVuMeterComponent {

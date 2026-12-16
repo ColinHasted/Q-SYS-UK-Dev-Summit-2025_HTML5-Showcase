@@ -1,4 +1,4 @@
-import { Component, effect, input } from '@angular/core';
+import { Component, effect, input, ChangeDetectionStrategy } from '@angular/core';
 import { flush } from '@angular/core/testing';
 import { Chart, registerables, LogarithmicScale } from 'chart.js';
 
@@ -6,6 +6,7 @@ import { Chart, registerables, LogarithmicScale } from 'chart.js';
   selector: 'app-magnitude',
   imports: [],
   templateUrl: './magnitude.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './magnitude.component.scss',
 })
 export class MagnitudeComponent {

@@ -1,10 +1,11 @@
-import { AfterViewInit, Component, effect, input } from '@angular/core';
+import { AfterViewInit, Component, effect, input, ChangeDetectionStrategy } from '@angular/core';
 import { Chart, LogarithmicScale, registerables } from 'chart.js';
 
 @Component({
   selector: 'app-phase',
   imports: [],
   templateUrl: './phase.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './phase.component.scss'
 })
 export class PhaseComponent implements AfterViewInit {

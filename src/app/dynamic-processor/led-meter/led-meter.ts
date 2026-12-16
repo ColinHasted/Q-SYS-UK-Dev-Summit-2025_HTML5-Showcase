@@ -1,11 +1,12 @@
 
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-led-meter',
   standalone: true,
   imports: [],
   templateUrl: './led-meter.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './led-meter.scss'
 })
 export class LedMeterComponent {
