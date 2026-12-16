@@ -1,214 +1,198 @@
 # Q-SYS HTML5 Showcase
 
-An HTML5 user interface for Q-SYS systems built with Angular 21 and the Q-SYS Web Remote Control (QRWC) library. The interface displays audio processing components in a virtual equipment rack layout.
+A reference HTML5 control interface for Q-SYS built with Angular and the Q-SYS Web Remote Control (QRWC) library. The showcase presents a virtual 29-unit equipment rack containing processing, metering, camera, playback, and test-signal controls that communicate with a Q-SYS Core in real time.
 
-## Overview
+![Angular](https://img.shields.io/badge/Angular-22-red)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-This project demonstrates HTML5-based control interfaces for Q-SYS Core processors. Built with Angular 21 and the QRWC library, it includes:
+## Included controls
 
-- Bidirectional communication with Q-SYS Core processors via QRWC
-- Signal-based reactive architecture using Angular signals API
-- VU meters, dynamic processors, and EQ components
-- Rack-mounted equipment UI styling
-- Rotary knobs, faders, meters, and LED controls
+The interface includes the following components:
 
-### Components
+- Q-SYS Core 24f status and processor information
+- Eight-channel, dual-stereo, and single-channel VU meters
+- Graphic and parametric equalizers
+- Compressor, limiter, and gate controls
+- Real-time magnitude, phase, and RTA audio analysis
+- PTZ camera controls and presets
+- Audio player transport and volume controls
+- Pink noise generator and output level controls
+- Rack rails, vent plates, screws, and blank panel styling
 
-- **Q-SYS Core 24f** - Core processor visualization with status indicators
-- **Multi-Channel VU Meters** - 8-channel meters with ANSI-standard ballistics and peak detection
-- **Dual Stereo VU Meters** - Stereo meters with needle animation
-- **Parametric EQ** - Multi-band parametric equalizer with frequency/gain/Q controls
-- **Graphic EQ** - Multi-band graphic equalizer with fader controls
-- **Dynamic Processor** - Compressor/limiter with threshold, ratio, attack, and release controls
-- **Audio Analyser** - Frequency analysis with RTA, magnitude, and phase displays
-- **Camera Controller** - PTZ camera control with preset management
-- **Audio Player** - Media playback with transport controls and volume knob
-- **Pink Noise Generator** - Test signal generator with level control
-- **Equipment Rack Rails** - Rack mounting hardware visualization
+## How it works
 
-## Q-SYS Web Remote Control (QRWC)
+The application uses QRWC to create a WebSocket connection to a Q-SYS Core. QRWC bindings synchronize controls and meters bidirectionally, while Angular signals update the interface as Core state changes.
 
-This project uses the **@q-sys/qrwc** library, which provides:
+The included Q-SYS Designer file configures the Named Controls and processing components used by the showcase. The Angular UI and Q-SYS design are intended to be used together.
 
-- Angular services for Q-SYS control communication
-- Component bindings for Q-SYS control types (buttons, knobs, meters, faders)
-- WebSocket connection management and reconnection handling
-- Synchronization of control values between UI and Q-SYS Core
-- Support for Named Controls and Named Components
+## Getting started
 
-### QRWC Integration Examples
+### Requirements
 
-```typescript
+- Node.js 22.22.3+, 24.15+, or 26+
+- npm
+- A modern web browser with WebSocket support
+- Q-SYS Designer
+- A Q-SYS Core for live control
 
-  readonly mute = new QrwcControlBinding(
-    this.qrwc,
-    'Pink_Noise_Generator',
-    'mute'
-  );
-
-  readonly gain = new QrwcControlBinding(
-    this.qrwc,
-    'Pink_Noise_Generator',
-    'level',
-    true // logarithmic position scaling
-  );
-
-```
-
-## Technology Stack
-
-- **Angular 21** - Web framework with signal-based reactivity
-- **TypeScript** - Programming language
-- **QRWC Library** - Q-SYS Web Remote Control integration
-- **Chart.js** - Frequency analysis visualization
-- **SCSS** - CSS preprocessor
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 22.22.3+, 24.15+ or 26+
-- Q-SYS Designer and Core processor (for testing with Q-SYS hardware)
-- Web browser with WebSocket support
-
-### Installation
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-### Core address and access key
+### 2. Configure the Core connection
 
-Copy the template, then set your Core's address and access key in `environment.ts`:
+Copy the environment template:
 
 ```bash
 cp src/environments/environment.example.ts src/environments/environment.ts
 ```
 
-The app does not build without this file. It is git-ignored, so your settings stay on your machine.
+On Windows PowerShell, use:
 
-- `qsys.host`: Core IP or hostname. Uses `ws://` unless you include `wss://`, which needs a certificate the browser trusts.
-- `qsys.apiKey`: QRC access key. Leave empty if the Core has no access control.
+```powershell
+Copy-Item src/environments/environment.example.ts src/environments/environment.ts
+```
 
-> **The access key is not secret from users of the app.** It is compiled into the JavaScript bundle, so anyone who can load the built app can read it. Over `ws://` it also crosses the network unencrypted. Host the app on a trusted network only, and don't publish `dist/`.
+Set the Core address and, if required, the QRC access key:
 
-You can override the address with `?host=192.168.1.50` in the URL. The access key is only sent to the host set in `environment.ts`, so this works for other Cores only if they have no access control.
+```typescript
+export const environment = {
+  qsys: {
+    host: '192.168.1.100',
+    apiKey: 'your-access-key',
+  },
+};
+```
 
-### Development Server
+- `host` is the Core IP address or hostname.
+- `apiKey` is the QRC access key. Use an empty string when access control is disabled.
+- Prefix `host` with `ws://` or `wss://` to specify a WebSocket scheme explicitly.
 
-To start a local development server, run:
+The `environment.ts` file is local and git-ignored. The application requires this file because it imports the settings at build time.
+
+### 3. Deploy the included design
+
+1. Open `q-sys_design_files/HTML5 Sample Project.qsys` in Q-SYS Designer.
+2. Confirm that the Named Controls match the controls used by the showcase.
+3. Deploy the design to a Q-SYS Core.
+
+### 4. Start the development server
 
 ```bash
-ng serve
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200/` in a browser.
 
-### Connecting to Q-SYS
+The application connects at startup using the host and access key configured in `src/environments/environment.ts`.
 
-1. Load the included design file (`q-sys_design_files/HTML5 Sample Project.qsys`) in Q-SYS Designer
-2. Deploy the design to your Q-SYS Core processor
-3. Set your Core's address and access key in `src/environments/environment.ts` (see above)
-4. The UI will automatically connect and begin receiving real-time updates
+To override the Core address for an unprotected Core, add a host query parameter:
 
-## Building
+```text
+http://localhost:4200/?host=192.168.1.50
+```
 
-To build the project for production deployment, run:
+The optional `poll` query parameter changes the QRWC polling interval in milliseconds:
+
+```text
+http://localhost:4200/?host=192.168.1.50&poll=100
+```
+
+For security, the configured access key is only sent to the host set in `environment.ts`. It is not sent when `host` is overridden.
+
+## Security considerations
+
+The access key is compiled into the browser bundle. Anyone who can obtain or load the built application can inspect that value. It must not be treated as a secret or used as an authentication boundary.
+
+- Use `wss://` where possible and ensure the browser trusts the Core certificate.
+- Use `ws://` only on a trusted network.
+- Deploy the application only in environments where the intended users are authorized to control the associated Core.
+- Do not publish or distribute a production build containing a private access key.
+
+## Production build
+
+Build the optimized application:
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory, optimized for performance and ready to deploy to a web server or Q-SYS UCI deployment.
+The production files are written to `dist/q-sys-html-showcase/browser/`. Deploy that directory to a web server or another HTML5 hosting target supported by your Q-SYS installation.
 
-## Project Structure
+The built application contains the configured Core address and access key. Verify the environment configuration before building a deployment.
 
+## QRWC integration
+
+The reusable QRWC integration is located in `src/app/qrwc/`. It provides Angular services and component bindings for buttons, knobs, faders, meters, named components, status values, and reconnection.
+
+Example control bindings:
+
+```typescript
+readonly mute = new QrwcControlBinding(
+  this.qrwc,
+  'Pink_Noise_Generator',
+  'mute'
+);
+
+readonly gain = new QrwcControlBinding(
+  this.qrwc,
+  'Pink_Noise_Generator',
+  'level',
+  true
+);
 ```
+
+The final `true` argument enables logarithmic position scaling for a control.
+
+## Project structure
+
+```text
 src/app/
-├── audio-analyser/          # Real-time frequency analysis component
-├── audio-player/            # Media playback with transport controls
-├── camera-controller/       # PTZ camera control interface
-├── core-24f/                # Q-SYS Core 24f processor visualization
-├── dual-vu-meter/           # Dual stereo VU meter component
-├── dynamic-processor/       # Compressor/limiter with LED meters
-├── equipment-rack/          # Virtual rack chassis with mounting hardware
-├── graphic-eq/              # Multi-band graphic equalizer
-├── multi-vu-meter/          # 8-channel VU meter array
-├── parametric-eq/           # Parametric equalizer with frequency response
-├── pink-noise/              # Test signal generator
-├── stereo-vu-meter/         # Individual VU meter component
-├── qrwc/                    # Q-SYS Web Remote Control integration
-└── pipes/                   # Utility pipes for value formatting
+  audio-analyser/       Frequency analysis components
+  audio-player/         Media transport and volume controls
+  camera-controller/    PTZ camera and preset controls
+  core-24f/             Core processor display
+  dual-vu-meter/        Dual stereo meter
+  dynamic-processor/    Compressor, limiter, and gate controls
+  equipment-rack/       Rack chassis and hardware
+  graphic-eq/           Graphic equalizer
+  multi-vu-meter/       Eight-channel meter array
+  parametric-eq/        Parametric equalizer
+  pink-noise/           Pink noise generator
+  qrwc/                 QRWC services and bindings
+  stereo-vu-meter/      Single stereo meter
 ```
 
-## Key Features
+## Development
 
-### VU Meter Implementation
-
-The VU meter components implement ANSI C16.5-1942 ballistics:
-- 300ms attack time
-- 600ms release time
-- Peak detection for signals exceeding +3dB
-- 12-point piecewise linear calibration for needle positioning
-
-### Architecture
-
-Built with Angular signals API:
-- Computed values for derived state
-- Template bindings for DOM updates
-- Change detection optimization
-
-### UI Design
-
-- Equipment rack styling with hardware details
-- Rack screws, vent plates, and mounting rails
-- Component faceplates and labeling
-- Responsive layouts
-
-## Q-SYS Design File
-
-The included Q-SYS design file (`HTML5 Sample Project.qsys`) contains:
-- Named Controls configured for each UI component
-- Multi-channel meter bridges for VU displays
-- Audio processing blocks (EQ, dynamics, analysis)
-- Camera control logic
-- Media player integration
-
-## Development Notes
-
-### Angular CLI
-
-This project uses Angular CLI version 20.1.4. For scaffolding new components:
+Generate a new Angular component:
 
 ```bash
-ng generate component component-name
+npx ng generate component component-name
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Run the unit test suite:
 
 ```bash
-ng generate --help
+npm test
 ```
 
-### Testing
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Watch for Angular build changes:
 
 ```bash
-ng test
+npm run watch
 ```
-
-## Contributing
-
-This project provides reference implementations for Q-SYS HTML5 control interfaces. The components can be used as examples for building Q-SYS web-based control applications.
 
 ## License
 
-See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-## Additional Resources
+## Resources
 
-- [Q-SYS Web Remote Control Documentation](https://q-syshelp.qsc.com/)
-- [Angular Documentation](https://angular.dev/)
-- [Q-SYS Control 101 Training](https://www.qsc.com/training/)
-- [Q-SYS Community Forums](https://q-syshelp.qsc.com/)
+- [Q-SYS Help: Web Remote Control](https://help.qsys.com/)
+- [Angular documentation](https://angular.dev/)
+- [Q-SYS Training](https://training.qsys.com/)
+- [Q-SYS Community](https://community.qsys.com/)
