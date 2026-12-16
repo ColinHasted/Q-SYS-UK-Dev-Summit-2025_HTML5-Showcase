@@ -1,6 +1,6 @@
 
 import { FormsModule } from '@angular/forms';
-import { Component, effect, HostBinding } from '@angular/core';
+import { Component, effect, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { DynamicKnobComponent } from './dynamic-knob/dynamic-knob';
 import { LedMeterComponent } from './led-meter/led-meter';
@@ -13,6 +13,7 @@ import { QrwcLimiterComponent } from '../qrwc/components/qrwc-limiter-component'
   standalone: true,
   imports: [ RackScrewComponent, DynamicKnobComponent, LedMeterComponent],
   templateUrl: './dynamic-processor.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dynamic-processor.scss'
 })
 export class DynamicProcessorComponent {

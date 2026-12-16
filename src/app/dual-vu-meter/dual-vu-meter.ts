@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostBinding, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostBinding, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 
 import { TorxScrewComponent } from '../equipment-rack/torx-screw/torx-screw';
 import { RackScrewComponent } from "../equipment-rack/rack-screw/rack-screw";
@@ -15,6 +15,7 @@ interface MeterState {
   standalone: true,
   imports: [ RackScrewComponent],
   templateUrl: './dual-vu-meter.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dual-vu-meter.scss']
 })
 export class DualVuMeterComponent implements OnInit, OnDestroy {

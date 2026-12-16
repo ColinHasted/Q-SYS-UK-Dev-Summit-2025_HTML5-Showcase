@@ -1,6 +1,6 @@
 
 import { FormsModule } from '@angular/forms';
-import { AfterViewInit, Component, effect, HostBinding } from '@angular/core';
+import { AfterViewInit, Component, effect, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { ParametricKnobComponent } from './knob/parametric-knob';
 import { Chart, registerables, LogarithmicScale } from 'chart.js';
@@ -32,6 +32,7 @@ function remapQRWCEqBands(eqBands: EQBand[]): ParametricEQBand[] {
     ParametricKnobComponent
 ],
   templateUrl: './parametric-eq.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './parametric-eq.scss',
 })
 export class ParametricEqComponent implements AfterViewInit {

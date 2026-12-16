@@ -1,6 +1,6 @@
 import { inject, Signal } from '@angular/core';
 import { QrwcAngularService } from '../qrwc-angular-service';
-import { Component } from '@q-sys/qrwc';
+import type { QrwcComponent } from '../qrwc-types';
 
 export class QrwcStatusComponent {
   private readonly qrwc: QrwcAngularService = inject(QrwcAngularService);
@@ -29,7 +29,7 @@ export class QrwcStatusComponent {
   private readonly _systemFan1SpeedBinding;
   private readonly _systemTemperatureBinding;
 
-  private readonly statusComponent: Signal<Component | null>;
+  private readonly statusComponent: Signal<QrwcComponent | null>;
 
   get identifyLed(): Signal<boolean> {
     return this._identifyLedBinding.bool;

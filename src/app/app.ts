@@ -1,5 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { QrwcAngularService } from './qrwc/qrwc-angular-service';
+import { environment } from '../environments/environment';
 import { EquipmentRack } from "./equipment-rack/equipment-rack";
 import { VentPlateComponent } from './vent-plate/vent-plate';
 import { Core24fComponent } from './core-24f/core-24f';
@@ -19,13 +20,10 @@ import { DualVuMeterComponent } from "./dual-vu-meter/dual-vu-meter";
   selector: 'app-root',
   imports: [EquipmentRack, VentPlateComponent,  Core24fComponent, GraphicEqComponent, ParametricEqComponent, CameraControllerComponent, AudioAnalyserComponent, AudioPlayerComponent, BlankPanelComponent, DynamicProcessorComponent, CameraControllerComponent, PinkNoiseComponent, StereoVuMeterComponent, MultiVuMeterComponent, DualVuMeterComponent],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss'
 })
 export class App implements OnInit {
-  // Change this to your Core's IP address if different
-  // Or use the `host` query parameter in the URL to override it
-  readonly coreIpAddress = '192.168.1.220';
-
   readonly qrwcService = inject(QrwcAngularService);
   protected readonly title = signal('Q-SYS HTML5 Showcase');
 
@@ -34,14 +32,22 @@ export class App implements OnInit {
     try {
       const entries = this.getQueryParameters();
       const pollVal = entries['poll'];
-      const coreIP = String(entries['host'] ?? this.coreIpAddress);
+      // The Core address and access key are set in src/environments/environment.ts
+      // Use the `host` query parameter in the URL to override the address
+      const { host: defaultHost, apiKey } = environment.qsys;
+      const host = String(entries['host'] ?? defaultHost);
 
       const pollingInterval =
         typeof pollVal === 'number'
           ? pollVal
           : parseInt(String(pollVal ?? ''), 10) || 200;
 
-      await this.qrwcService.connect(coreIP, pollingInterval);
+      await this.qrwcService.connect({
+        host,
+        // Never send the key to another host, or a crafted ?host= link could steal it
+        apiKey: host === defaultHost ? apiKey : undefined,
+        pollingInterval,
+      });
       console.log('QRWC connected at app startup');
     } catch (err) {
       console.error('Failed to connect QRWC on startup:', err);

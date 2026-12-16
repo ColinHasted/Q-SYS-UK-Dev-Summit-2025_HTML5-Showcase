@@ -1,9 +1,10 @@
-import { Component, input, output, computed, signal } from '@angular/core';
+import { Component, input, output, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-knob',
   standalone: true,
   templateUrl: './knob.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./knob.scss']
 })
 

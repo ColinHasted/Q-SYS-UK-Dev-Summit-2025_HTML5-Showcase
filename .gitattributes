@@ -1,3 +1,11 @@
-# Treat Q-SYS design files as binary to avoid EOL/text diffs
-# This prevents Git from trying to perform text diff/EOL normalization on .qsys files
+# Store and check out all text files with LF on every platform.
+# This overrides core.autocrlf, so Git stops warning about LF/CRLF conversion.
+* text=auto eol=lf
+
+# Binary files: no text diff or EOL normalization
 *.qsys binary
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary

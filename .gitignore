@@ -40,3 +40,7 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Local environment (Core address and access key) - copy environment.example.ts
+/src/environments/*
+!/src/environments/environment.example.ts

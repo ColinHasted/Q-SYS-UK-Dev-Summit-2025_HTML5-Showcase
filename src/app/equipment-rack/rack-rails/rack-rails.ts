@@ -1,10 +1,11 @@
 
-import { Component, ElementRef, computed, inject, input } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-rack-rails',
   imports: [],
   templateUrl: './rack-rails.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './rack-rails.scss'
 })
 export class RackRails {

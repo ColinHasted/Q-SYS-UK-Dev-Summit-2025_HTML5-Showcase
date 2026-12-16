@@ -1,4 +1,4 @@
-import { Component, input, output, computed, signal } from '@angular/core';
+import { Component, input, output, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 
 
 @Component({
@@ -6,6 +6,7 @@ import { Component, input, output, computed, signal } from '@angular/core';
   standalone: true,
   imports: [],
   templateUrl: './parametric-knob.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./parametric-knob.scss']
 })
 export class ParametricKnobComponent {

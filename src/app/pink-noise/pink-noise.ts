@@ -1,4 +1,4 @@
-import { Component, HostBinding, inject } from '@angular/core';
+import { Component, HostBinding, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { MixerFaderComponent } from './mixer-fader/mixer-fader';
@@ -11,6 +11,7 @@ import { QrwcPinkNoiseComponent } from '../qrwc/components/qrwc-pink-noise-compo
   standalone: true,
   imports: [RackScrewComponent, MixerFaderComponent],
   templateUrl: './pink-noise.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pink-noise.scss']
 })
 export class PinkNoiseComponent {

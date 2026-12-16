@@ -1,6 +1,6 @@
 import { computed, inject, output, Signal } from '@angular/core';
 import { QrwcAngularService } from '../qrwc-angular-service';
-import { Component } from '@q-sys/qrwc';
+import type { QrwcComponent } from '../qrwc-types';
 
 export class QrwcCompressorComponent {
   private readonly qrwc: QrwcAngularService = inject(QrwcAngularService);
@@ -19,7 +19,7 @@ export class QrwcCompressorComponent {
   private readonly _thresholdLevelBinding;
 
   // Will be initialized in the constructor to ensure componentName is available
-  private readonly compressorComponent: Signal<Component | null>;
+  private readonly compressorComponent: Signal<QrwcComponent | null>;
 
   /** The bypass state of the Compressor Component. */
   get bypass(): Signal<boolean> {

@@ -1,6 +1,6 @@
 import { computed, inject, output, Signal } from '@angular/core';
 import { QrwcAngularService } from '../qrwc-angular-service';
-import { Component } from '@q-sys/qrwc';
+import type { QrwcComponent } from '../qrwc-types';
 
 export class QrwcAudioPlayerComponent {
   private readonly qrwc: QrwcAngularService = inject(QrwcAngularService);
@@ -34,7 +34,7 @@ export class QrwcAudioPlayerComponent {
   private readonly _playlistShuffleBinding;
 
   // Will be initialized in the constructor to ensure componentName is available
-  private readonly audioPlayerComponent: Signal<Component | null>;
+  private readonly audioPlayerComponent: Signal<QrwcComponent | null>;
 
   get allFiles(): Signal<string> {
     return this._allFilesBinding.string;

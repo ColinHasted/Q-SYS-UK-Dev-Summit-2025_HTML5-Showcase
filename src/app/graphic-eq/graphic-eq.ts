@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Component, HostBinding, signal, computed } from '@angular/core';
+import { Component, HostBinding, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { QrwcGraphicEqualizerComponent } from '../qrwc/components/qrwc-graphic-equalizer-component';
 import { KnobComponent } from './knob/knob';
@@ -9,6 +9,7 @@ import { KnobComponent } from './knob/knob';
   standalone: true,
   imports: [CommonModule, FormsModule, RackScrewComponent, KnobComponent],
   templateUrl: './graphic-eq.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './graphic-eq.scss'
 })
 export class GraphicEqComponent {

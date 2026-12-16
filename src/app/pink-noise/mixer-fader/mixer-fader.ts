@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 
 interface ScaleTick {
@@ -15,6 +15,7 @@ interface ScaleLabel {
   standalone: true,
   imports: [],
   templateUrl: './mixer-fader.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mixer-fader.scss']
 })
 export class MixerFaderComponent {

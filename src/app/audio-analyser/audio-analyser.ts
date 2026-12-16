@@ -1,6 +1,6 @@
 
 import { FormsModule } from '@angular/forms';
-import { Component, HostBinding } from '@angular/core';
+import { Component, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { TorxScrewComponent } from '../equipment-rack/torx-screw/torx-screw';
 import { QrwcResponsalyzerComponent, RtaBandwidth } from '../qrwc/components/qrwc-responsalyzer-component';
@@ -12,6 +12,7 @@ import { PhaseComponent } from './components/phase/phase.component';
   standalone: true,
   imports: [FormsModule, RackScrewComponent, TorxScrewComponent, MagnitudeComponent, RtaComponent, PhaseComponent],
   templateUrl: './audio-analyser.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './audio-analyser.scss'
 })
 export class AudioAnalyserComponent {

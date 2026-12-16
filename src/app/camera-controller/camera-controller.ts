@@ -1,6 +1,6 @@
 
 import { FormsModule } from '@angular/forms';
-import { Component, computed, Directive, HostBinding, OnDestroy } from '@angular/core';
+import { Component, computed, Directive, HostBinding, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { TorxScrewComponent } from '../equipment-rack/torx-screw/torx-screw';
 import { QrwcPtzCameraComponent,PtzDirection } from '../qrwc/components/qrwc-camera-component';
@@ -11,6 +11,7 @@ import { QrwcSnapshotControllerComponent } from '../qrwc/components/qrwc-snapsho
   standalone: true,
   imports: [FormsModule, RackScrewComponent, TorxScrewComponent],
   templateUrl: './camera-controller.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './camera-controller.scss',
 })
 export class CameraControllerComponent implements OnDestroy {

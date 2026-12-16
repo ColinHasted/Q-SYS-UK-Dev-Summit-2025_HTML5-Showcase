@@ -1,6 +1,6 @@
 import { computed, inject, Signal } from '@angular/core';
 import { QrwcAngularService } from '../qrwc-angular-service';
-import { Component } from '@q-sys/qrwc';
+import type { QrwcComponent } from '../qrwc-types';
 
 export class QrwcGateComponent {
   private readonly qrwc: QrwcAngularService = inject(QrwcAngularService);
@@ -19,7 +19,7 @@ export class QrwcGateComponent {
   private readonly _thresholdLevelBinding;
 
   // Will be initialized in the constructor to ensure componentName is available
-  private readonly gateComponent: Signal<Component | null>;
+  private readonly gateComponent: Signal<QrwcComponent | null>;
 
   /**
    * Gate Component

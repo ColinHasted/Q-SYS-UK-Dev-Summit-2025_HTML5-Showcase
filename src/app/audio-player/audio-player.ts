@@ -1,6 +1,6 @@
 
 import { FormsModule } from '@angular/forms';
-import { Component, signal, HostBinding, computed } from '@angular/core';
+import { Component, signal, HostBinding, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RackScrewComponent } from '../equipment-rack/rack-screw/rack-screw';
 import { QrwcAudioPlayerComponent } from '../qrwc/components/qrwc-audio-player-component';
 import { AudioPlayerVolumeKnobComponent } from './volume-knob/volume-knob';
@@ -10,6 +10,7 @@ import { AudioPlayerVolumeKnobComponent } from './volume-knob/volume-knob';
   standalone: true,
   imports: [FormsModule, RackScrewComponent, AudioPlayerVolumeKnobComponent],
   templateUrl: './audio-player.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './audio-player.scss'
 })
 export class AudioPlayerComponent {

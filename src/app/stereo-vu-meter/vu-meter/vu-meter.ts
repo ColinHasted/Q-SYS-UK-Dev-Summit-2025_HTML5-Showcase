@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, input, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, input, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { TorxScrewComponent } from '../../equipment-rack/torx-screw/torx-screw';
 
 @Component({
@@ -6,6 +6,7 @@ import { TorxScrewComponent } from '../../equipment-rack/torx-screw/torx-screw';
   templateUrl: './vu-meter.html',
   styleUrls: ['./vu-meter.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TorxScrewComponent]
 })
 export class VuMeterComponent implements OnInit, OnDestroy {
